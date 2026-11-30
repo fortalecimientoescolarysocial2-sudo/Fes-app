@@ -720,11 +720,12 @@ const mine=(a,n)=>a.pid===n||(!a.pid&&(FM.get(a)||[]).includes(n));
 /* Detector de superposiciones de horario y validación de duplicados al cargar */
 function ovlFind(c){const g=new Map();
  c.asg.forEach((a,i)=>{const pid=a.pid;if(!pid)return;const P=PM()[pid],who=P?full(P):(a.f||'');
-  (a.sl||[]).forEach(s=>{if(!s.s||!s.e||s.s>=s.e)return;(s.d||[]).forEach(d=>{
+  (a.sl||[]).forEach((s,si)=>{if(!s.s||!s.e||s.s>=s.e)return;(s.d||[]).forEach(d=>{
+   (a.sl||[]).forEach((t,ti)=>{if(ti>si&&t.s&&t.e&&t.s<t.e&&(t.d||[]).includes(d)&&s.s<t.e&&t.s<s.e){const k=i+'|self|'+si+'|'+ti,r=g.get(k)||{i,self:1,pid,who,days:new Set(),rg:new Set([s.s+' a '+s.e,t.s+' a '+t.e])};r.days.add(d);g.set(k,r)}});
    const hit=(a2,lbl)=>(a2.sl||[]).forEach(t=>{if((t.d||[]).includes(d)&&s.s<t.e&&t.s<s.e){const k=i+'|'+lbl;const r=g.get(k)||{i,lbl,pid,who,days:new Set(),rg:new Set()};r.days.add(d);r.rg.add(t.s+' a '+t.e);g.set(k,r)}});
    c.asg.forEach((a2,j)=>{if(j!==i&&a2.pid===pid)hit(a2,'este mismo centro')});
    S.C.forEach(x=>{if(x.n===c.n)return;x.asg.forEach(a2=>{if(mine(a2,pid))hit(a2,x.nom)})})})})});
- return [...g.values()].map(r=>{const ds=[...r.days].sort();return{i:r.i,k:r.pid+'|'+r.lbl+'|'+ds.join(','),txt:r.who+' ya figura en '+r.lbl+' el '+ds.map(d=>DN[d]).join(', ')+' ('+[...r.rg].join(', ')+')'}})}
+ return [...g.values()].map(r=>{const ds=[...r.days].sort();if(r.self){const rg=[...r.rg];return{i:r.i,k:r.pid+'|self|'+ds.join(',')+'|'+rg.join(),txt:r.who+' tiene turnos que se pisan el '+ds.map(d=>DN[d]).join(', ')+' ('+(rg.length>1?rg.join(' y '):rg[0]+', cargado dos veces')+')'}}return{i:r.i,k:r.pid+'|'+r.lbl+'|'+ds.join(','),txt:r.who+' ya figura en '+r.lbl+' el '+ds.map(d=>DN[d]).join(', ')+' ('+[...r.rg].join(', ')+')'}})}
 const ovHtml=L=>L.map(x=>`<div class="ow"><b>⚠ Superposición:</b> ${h(x.txt)}</div>`).join('');
 $('#mf').addEventListener('change',e=>{if(!e.target.closest('.asg'))return;sync();const OV=ovlFind(dr);document.querySelectorAll('.asg').forEach(el=>{const w=el.querySelector('.ovw');if(w)w.innerHTML=ovHtml(OV.filter(x=>x.i===+el.dataset.i))})});
 function dupChk(o,self){const dg=v=>String(v||'').replace(/\D/g,''),nk=p=>{const t=tk((p.ap||'')+' '+(p.no||''));return t.length>1?t.slice().sort().join(' '):''},d=dg(o.dni),k=nk(o);return S.P.filter(x=>x!==self&&((d.length>=6&&dg(x.dni)===d)||(k&&nk(x)===k)))}
