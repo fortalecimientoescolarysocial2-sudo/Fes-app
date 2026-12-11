@@ -788,6 +788,12 @@ html.big #nav button svg{width:24px;height:24px}
 #fcd .fxf .btn{width:100%;justify-content:center;min-height:50px}
 #fcd .fxg{grid-template-columns:1fr}
 @media (min-width:701px){#fcd{width:min(740px,94vw);height:min(92vh,900px);margin:auto;border-radius:20px;border-top:6px solid var(--sun)}#fcd .fcb{padding-top:10px}}
+
+/* === Celular: el panel Opciones se desliza por dentro sin mover la página === */
+@media (max-width:1023px){
+#opt{max-height:calc(100vh - 170px);max-height:calc(100dvh - 170px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;z-index:60}
+html:has(#opt.on),html:has(#opt.on) body{overflow:hidden;overscroll-behavior:none}
+}
 </style></head><body>
 <div id="fes-splash" role="img" aria-label="Fortalecimiento Escolar y Social">
 <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><span class="blob b3" aria-hidden="true"></span><span class="blob b4" aria-hidden="true"></span>
