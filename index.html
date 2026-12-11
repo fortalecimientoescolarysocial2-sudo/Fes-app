@@ -4,7 +4,11 @@
 <meta name="theme-color" content="#062653">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FES">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <title>Base de Datos FES · Fortalecimiento Escolar y Social</title>
@@ -826,7 +830,7 @@ const PM=()=>Object.fromEntries(S.P.map(p=>[p.n,p])),nm=a=>a.pid&&PM()[a.pid]?PM
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
 function save(){logDiff();const d=new Date();S.fecha=d.toLocaleDateString('es-AR');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar en este navegador')}$('#fa').textContent=S.fecha;sbQ()}
 let view='inicio';const st={msel:{},sw:0,pv:'',sh:0,ce:{},fx:{},q:'',pf:'',pr:'',pt:'',pa:'',day:0,cd:'',cz:'',dt:'',pe:'',fo:false,lim:30,limC:10,pg:1,ps:15,zc:{},he:'',ha:'',cs:'n',sort:{k:'full',d:1}};
-const V=()=>[['inicio','Inicio'],['personal','Personal',S.P.filter(p=>!p.baja).length],['centros','Centros vecinales',S.C.length],['alumnos','Alumnos'],['panorama','Resumen'],['revision','Pendientes',S.R.length],['documentos','Documentos',S.A.length],['planillas','Planillas',SPL().length],['mensajes','Correos',SMN()||null]];
+const V=()=>[['inicio','Inicio',alN()||null],['personal','Personal',S.P.filter(p=>!p.baja).length],['centros','Centros vecinales',S.C.length],['alumnos','Alumnos'],['panorama','Resumen'],['revision','Pendientes',S.R.length],['documentos','Documentos',S.A.length],['planillas','Planillas',SPL().length],['mensajes','Correos',SMN()||null]];
 const head=(t,s,btn='')=>`<div class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div>${btn}</div>`;
 const cnt=(a,k)=>Object.entries(a.reduce((m,x)=>{const v=k(x)||'Sin dato';m[v]=(m[v]||0)+1;return m},{})).sort((a,b)=>b[1]-a[1]);
 const bars=(t,e)=>`<div class="panel"><h2>${t}</h2>${e.map(([k,v])=>`<div class="bar"><span>${h(k)}</span><i><u style="width:${v/e[0][1]*100}%"></u></i><em>${v}</em></div>`).join('')}</div>`;
@@ -1269,11 +1273,15 @@ function alumnos(){return st.at==='c'?alCarga():alPanel()}
 /* ===== Alertas · comparativa por zona · informe mensual ===== */
 const alertData=()=>({sin:S.C.filter(c=>!hasF(c)).map(c=>({c,bj:c.asg.filter(a=>nm(a)&&isBaja(a)).map(nm)})),lic:permAct().map(r=>({r,d:dif(tod(),r.e)})).filter(x=>x.d<=3).sort((a,b)=>a.d-b.d)});
 const faltan=p=>[['dni','DNI'],['fun','función'],['rev','situación de revista'],['area','área'],['turno','turno']].filter(([k])=>!p[k]).map(x=>x[1]);
+const ALD=['lunes','martes','miércoles','jueves','viernes'];
+const alOv=()=>{const out=[],by=new Map();S.C.forEach(c=>c.asg.forEach(a=>{if(!a.pid||!(a.sl||[]).length||isBaja(a))return;if(!by.has(a.pid))by.set(a.pid,[]);by.get(a.pid).push({c,a})}));by.forEach((L,pid)=>{const p=S.P.find(x=>x.n===pid);if(!p||p.baja)return;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(L[i].c.n===L[j].c.n)continue;const ds=new Set();L[i].a.sl.forEach(x=>L[j].a.sl.forEach(y=>{if(x.s<y.e&&y.s<x.e)x.d.forEach(d=>{if(y.d.includes(d))ds.add(d)})}));if(ds.size)out.push({p,a:L[i].c,b:L[j].c,d:[...ds].sort()})}});return out.sort((x,y)=>full(x.p).localeCompare(full(y.p)))};
+const alN=()=>{try{return alertData().sin.length+alOv().length+permAct().filter(r=>dif(tod(),r.e)<=7).length+S.P.filter(sinCen).length}catch(e){return 0}};
 function alertTile(){const{sin}=alertData(),lic=permAct().map(r=>({r,d:dif(tod(),r.e)})).filter(x=>x.d<=7).sort((a,b)=>a.d-b.d),med=permAct().filter(r=>/m[eé]dic/i.test((r.x.tit||'')+' '+(r.x.nota||''))).map(r=>({r,d:dif(tod(),r.e)})).sort((a,b)=>a.d-b.d),sf=S.A.filter(x=>/^(Certificado|Permiso|Licencia)$/.test(x.tipo)&&!x.fn&&(x.o==='C'||(x.o==='P'&&!(S.P.find(p=>p.n===x.i)||{baja:1}).baja))).sort((a,b)=>(b.f||'').localeCompare(a.f||'')),act=S.P.filter(p=>!p.baja),inc=act.filter(p=>faltan(p).length),sc=act.filter(sinCen),when=d=>d<=0?'vence hoy':d===1?'vence mañana':`vence en ${d} días`,
 caso=(attr,t,sub)=>`<li><button type="button" class="lnk" ${attr}>${h(t)}</button>${sub?` <small>${sub}</small>`:''}</li>`,
 grp=(k,t,L,f,go)=>L.length?`<div class="algrp ${k}"><h4>${t} <b>${L.length}</b></h4><ul>${L.slice(0,5).map(f).join('')}</ul>${L.length>5?`<details><summary>Ver ${L.length-5} más</summary><ul>${L.slice(5).map(f).join('')}</ul></details>`:''}${go||''}</div>`:'',
 go=(a,n,t)=>`<button type="button" class="btn s" data-a="${a}"${n?` data-n="${n}"`:''}>${t}</button>`;
 const body=grp('r','Centros sin fortalecedor',sin,x=>caso(`data-a="eC" data-n="${x.c.n}"`,x.c.nom,x.bj.length?'baja: '+h(x.bj.join(', ')):''),go('asin','','Ver en Centros'))+
+grp('r','Horarios superpuestos',alOv(),x=>caso(`data-a="eP" data-n="${x.p.n}"`,full(x.p),h(x.a.nom)+' y '+h(x.b.nom)+' · '+x.d.map(d=>ALD[d]).join(', ')))+
 grp('a','Permisos y licencias por vencer (7 días)',lic,x=>caso(`data-a="eP" data-n="${x.r.p.n}"`,full(x.r.p),h(x.r.x.tipo)+' · '+when(x.d)))+
 grp('a','Carpetas médicas vigentes',med,x=>caso(`data-a="eP" data-n="${x.r.p.n}"`,full(x.r.p),h(x.r.x.tipo)+' · '+when(x.d)))+
 grp('a','Documentos sin foto o archivo',sf,x=>caso(`data-a="dv" data-n="${x.id}"`,(x.tit||x.tipo)+' · '+ownName(x),h(x.tipo)))+
@@ -1352,6 +1360,9 @@ const libLocal=async(id,test)=>{if(test())return true;const t=document.getElemen
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__ip=e;const b=$('#inst');if(b)b.style.display=''});
 addEventListener('appinstalled',()=>{window.__ip=null;const b=$('#inst');if(b)b.style.display='none'});
+setTimeout(()=>{const b=$('#inst');if(b&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)b.style.display=''},0);
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const insHow=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);openM('Instalar en el celular',ios?'<p>En <b>iPhone / iPad</b> (con Safari):</p><ol><li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elegí <b>Agregar a pantalla de inicio</b>.</li><li>Tocá <b>Agregar</b>.</li></ol>':'<p>En <b>Android</b> (con Chrome):</p><ol><li>Tocá el menú <b>⋮</b> arriba a la derecha.</li><li>Elegí <b>Instalar aplicación</b> (o <b>Agregar a la pantalla principal</b>).</li><li>Confirmá. Queda el ícono FES en el celular.</li></ol><p>Si no aparece la opción, abrí la app desde la dirección web (no desde un archivo descargado).</p>',()=>{md.close();return false});const f=$('#mfoot [type=submit]');if(f)f.textContent='Entendido'};
 /* ===== Supabase: login + sincronización ===== */
 const SB={url:'https://kvpgjwuloomksfprttay.supabase.co',key:'sb_publishable_xp25fqO3-sjSFs15MJAgbQ_ZH38BI5J'}; /* ← pegar acá la URL del proyecto y la clave "anon public" (ver LEEME.md) */
 const SB_OFF=false,sbOn=()=>!SB_OFF&&!!(SB.url&&SB.key),SK='fes_sb_sess',LK='fes_sb_last',SBX=['AL', 'ALT', 'E', 'H', 'M', 'PL', 'R', 'mg'];
@@ -1498,7 +1509,7 @@ else if(a==='as'){sync();dr.asg[+n].sl.push({d:[],s:'09:00',e:'12:00'});$('#ag')
 else if(a==='xs'){sync();dr.asg[+n].sl.splice(+t.dataset.j,1);$('#ag').innerHTML=asgHTML()}
 else if(a==='qa')formQ(P(n),+t.dataset.c||0);else if(a==='qas'){qSync();qk.sl.push({d:[0,1,2,3,4],s:'14:00',e:'18:00'});$('#qs').innerHTML=qHTML()}else if(a==='qxs'){qSync();qk.sl.splice(+t.dataset.j,1);$('#qs').innerHTML=qHTML()}else if(a==='pas'){phSync();ph[+n].sl.push({d:[],s:'09:00',e:'12:00'});$('#phs').innerHTML=phHTML(+val('t_a')||0)}
 else if(a==='pxs'){phSync();ph[+n].sl.splice(+t.dataset.j,1);$('#phs').innerHTML=phHTML(+val('t_a')||0)}
-else if(a==='sbo')sbOut();else if(a==='ins'){if(window.__ip){window.__ip.prompt();window.__ip=null;$('#inst').style.display='none'}}else if(a==='inf')informe();else if(a==='xj'){dl('Base_FES_respaldo_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S,null,1),'application/json');bkMark()}
+else if(a==='sbo')sbOut();else if(a==='ins'){if(window.__ip){window.__ip.prompt();window.__ip=null;$('#inst').style.display='none'}else insHow()}else if(a==='inf')informe();else if(a==='xj'){dl('Base_FES_respaldo_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(S,null,1),'application/json');bkMark()}
 else if(a==='xc'){const k=['n',...PF,'baja'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';dl('Personal_FES.csv','\ufeff'+[k.join(',')].concat(S.P.map(p=>k.map(x=>q(p[x])).join(','))).join('\n'),'text/csv')}
 else if(a==='imp')$('#fi').click();
 else if(a==='rst'){if(sbOn())return toast('Con la base en la nube no se puede restablecer desde acá');const r=prompt('ATENCIÓN: se borrarán TODOS los datos cargados y no se podrán recuperar (salvo que tengas un respaldo).\n\nAntes de seguir, descargá un respaldo desde "Guardar copia de seguridad".\n\nPara confirmar, escribí RESTABLECER en mayúsculas:');if(r===null)return;if(r.trim()!=='RESTABLECER')return toast('No se restableció: la palabra no coincide');S=clone(D);save();render();toast('Datos restablecidos')}
