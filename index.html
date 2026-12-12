@@ -980,10 +980,10 @@ per=p=>`<li><button type="button" class="lnk" data-a="eP" data-n="${p.n}">${h(fu
 ext=i=>{const p=S.P.find(x=>x.n===i),cs=S.C.filter(c=>c.asg.some(a=>a.pid===i)).map(c=>c.nom).join(', ');return `<li>${p?`<button type="button" class="lnk" data-a="eP" data-n="${i}">${h(full(p))}</button> (${p.baja?'baja':h(p.fun||'sin función')})`:'Ficha inexistente'} — ${h(cs)}</li>`};
 return `<details class="panel" style="margin-bottom:12px"${st.dif?' open':''}><summary data-a="dif" style="cursor:pointer"><b>¿Por qué no coincide con el total de fortalecedores?</b></summary><p style="margin:10px 0 0">Fortalecedores/as activos: <b>${act.length}</b>. Incluidos en «Fortalecedores asignados»: <b>${inc}</b>. No incluidos: <b>${act.length-inc}</b>.${X.length?` La tarjeta además suma <b>${X.length}</b> que no son fortalecedores activos (total de la tarjeta: ${ids.size}).`:''}</p>`+li('Sin ningún centro',A,per)+li('Figuran en un centro solo por el nombre escrito, sin ficha vinculada',B,per)+li('Cargados solo como tareas generales',T,per)+li('Sumados en la tarjeta sin ser fortalecedores activos',X,ext)+'</details>'}
 function centrosW(L,srt,dy,tabs){
-const cf=st.cf||'',LL=L.filter(c=>(cf===''||(cf==='ok'?hasF(c):!hasF(c)))&&(st.cz===''||(st.cz==='-'?!c.zona:c.zona===st.cz))).sort(srt),PSZ=8,pages=Math.max(1,Math.ceil(LL.length/PSZ));if((st.cpg||1)>pages)st.cpg=pages;if((st.cpg||1)<1)st.cpg=1;const pg=st.cpg||1,RW=LL.slice((pg-1)*PSZ,pg*PSZ),sel=LL.find(c=>c.n===st.csel)||RW[0]||null;
+const cf=st.cf||'',LL=L.filter(c=>(cf===''||(cf==='tg'?cntTG(c)>0:cf==='ok'?hasF(c):!hasF(c)))&&(st.cz===''||(st.cz==='-'?!c.zona:c.zona===st.cz))).sort(srt),PSZ=8,pages=Math.max(1,Math.ceil(LL.length/PSZ));if((st.cpg||1)>pages)st.cpg=pages;if((st.cpg||1)<1)st.cpg=1;const pg=st.cpg||1,RW=LL.slice((pg-1)*PSZ,pg*PSZ),sel=LL.find(c=>c.n===st.csel)||RW[0]||null,wideC=matchMedia('(min-width:1100px)').matches&&!matchMedia('(max-width:700px)').matches;
 const nPer=new Set(S.C.flatMap(c=>c.asg.filter(a=>!isTG(a)).map(a=>a.pid).filter(Boolean))).size,nTGp=new Set(S.C.flatMap(c=>c.asg.filter(a=>isTG(a)).map(a=>a.pid).filter(Boolean))).size,okN=S.C.filter(hasF).length;
-const kp=[['Centros totales',S.C.length,'',BI.cen],['Con fortalecedor',okN,'ok',BI.back],['Sin fortalecedor',S.C.length-okN,'sin',BI.alert],['Fortalecedores asignados',nPer,'',BI.per],['Tareas generales',nTGp,'',BI.per]];
-const row=c=>{const ok=hasF(c),n=cntF(c),tg=cntTG(c);return `<div class="pr zk-${zkOf(c)}${sel&&sel.n===c.n?' sel':''}" data-a="cse" data-n="${c.n}" tabindex="0" role="button"><span class="nb">${c.n}</span><div class="pm"><b>${h(c.nom)}</b><small>${c.zona?'Zona '+h(c.zona)+' · ':''}${n} fortalecedor${n===1?'':'es'}${tg?` · ${tg} tarea${tg===1?'':'s'} general${tg===1?'':'es'}`:''}${alTxt(c.n)}</small><div class="chs">${slot1(c)}</div></div><span class="stp ${ok?'a':'b'}">${ok?'Cubierto':'Sin fortalecedor'}</span><span class="chev">›</span></div>`};
+const kp=[['Centros totales',S.C.length,'',BI.cen],['Con fortalecedor',okN,'ok',BI.back],['Sin fortalecedor',S.C.length-okN,'sin',BI.alert],['Fortalecedores asignados',nPer,'',BI.per],['Tareas generales',nTGp,'tg',BI.per]];
+const row=c=>{const ok=hasF(c),n=cntF(c),tg=cntTG(c);return `<div class="pr zk-${zkOf(c)}${wideC&&sel&&sel.n===c.n?' sel':''}" data-a="${wideC?'cse':'fC'}" data-n="${c.n}" tabindex="0" role="button"><span class="nb">${c.n}</span><div class="pm"><b>${h(c.nom)}</b><small>${c.zona?'Zona '+h(c.zona)+' · ':''}${n} fortalecedor${n===1?'':'es'}${tg?` · ${tg} tarea${tg===1?'':'s'} general${tg===1?'':'es'}`:''}${alTxt(c.n)}</small>${cf==='tg'?`<small><b>Tareas generales:</b> ${c.asg.filter(a=>nm(a)&&!isBaja(a)&&isTG(a)).map(a=>h(nm(a))).join(' · ')}</small>`:''}<div class="chs">${slot1(c)}</div></div><span class="stp ${ok?'a':'b'}">${ok?'Cubierto':'Sin fortalecedor'}</span><span class="chev">›</span></div>`};
 const pgl=[];for(let i=1;i<=pages;i++){if(pages<=10||i===1||i===pages||Math.abs(i-pg)<=1)pgl.push(i);else if(pgl[pgl.length-1]!=='…')pgl.push('…')}
 const pager=`<div class="pgn"><span class="pgi">${LL.length?`Mostrando ${(pg-1)*PSZ+1} a ${Math.min(pg*PSZ,LL.length)} de ${LL.length} centros`:'Sin centros'}</span>${LG}${pages>1?`<div class="pgb"><button type="button" class="pb" data-a="cpg" data-n="${pg-1}"${pg<=1?' disabled':''} aria-label="Página anterior">‹</button>${pgl.map(x=>x==='…'?'<span class="pg-e">…</span>':`<button type="button" class="pb${x===pg?' on':''}" data-a="cpg" data-n="${x}">${x}</button>`).join('')}<button type="button" class="pb" data-a="cpg" data-n="${pg+1}"${pg>=pages?' disabled':''} aria-label="Página siguiente">›</button></div>`:''}</div>`;
 const kv=(k,v)=>`<div class="fxkv"><span>${k}</span><b>${v?v:'—'}</b></div>`,fxc=(t,ic,b)=>`<section class="fxc"><h4><span>${SV(ic)}</span>${t}</h4><div class="fxb">${b}</div></section>`;
@@ -996,11 +996,11 @@ else if(tab==='a')bd=alFicha(c);
 else if(tab==='d'){const L2=S.A.filter(x=>x.o==='C'&&x.i===c.n).sort((a,b)=>(b.f||'').localeCompare(a.f||'')||b.t-a.t);bd=`<h2 style="margin:6px 0 6px">Documentos · ${L2.length}</h2>`+(L2.length?L2.map(x=>`<div class="rv" style="padding:10px 0"><div class="am">${x.th?`<img class="th" src="${x.th}" alt="" data-a="dv" data-n="${x.id}">`:''}<div><span class="tag o">${h(x.tipo)}</span> <b>${h(x.tit||x.tipo)}</b><p>${x.f?fd(x.f):''}${x.hasta?' al '+fd(x.hasta):''}${x.nota&&x.nota!==x.tit?' · '+h(x.nota):''}</p></div></div><div class="ab"><button type="button" class="btn s" data-a="dv" data-n="${x.id}">Ver</button><button type="button" class="btn s" data-a="de" data-n="${x.id}">Editar</button></div></div>`).join(''):'<p class="sub" style="margin:4px 0 8px;font-size:13.5px">Sin documentos cargados.</p>')+`<button type="button" class="btn s" data-a="nn" style="margin-top:10px">+ Agregar ficha</button>`}
 else bd=`<section class="fxc"><h4><span>${SV(BI.per)}</span>Fortalecedores y personal asignado</h4><div class="fxb" style="padding:0"><table class="fxtbl"><thead><tr><th>Nombre y apellido</th><th>Función</th><th>Horario</th></tr></thead><tbody>${c.asg.length?c.asg.map(a=>{const p=a.pid&&S.P.find(x=>x.n===a.pid);return `<tr><td>${p?`<button class="lnk" data-a="eP" data-n="${p.n}">${h(full(p))}</button>`:nm(a)?h(nm(a)):'<span class="tag w">Sin fortalecedor/a</span>'}</td><td>${p?h(fnm(p)):'—'}</td><td><div class="chs">${chips(a,'')}</div></td></tr>`}).join(''):'<tr><td colspan="3" class="sub" style="padding:14px">Sin fortalecedor asignado.</td></tr>'}</tbody></table></div></section><div class="fxg" style="margin-top:14px">${fxc('Horarios del centro',BI.cal,`<div class="chs">${slotSum(c)||'<span class="sub">Sin horarios cargados.</span>'}</div>`)}${fxc('Asignado desde',BI.back,`<b style="font:600 16px var(--head)">${ds?fd(ds):'—'}</b>`)}</div>`;
 return `<div class="fxh zk-${zkOf(c)}"><span class="nb big">${c.n}</span><div class="fxi"><h2>${h(c.nom)}</h2>${cta(c.tel)}<div class="fxct"><span>Referente<b>${h(c.ref)||'—'}</b></span><span>Teléfono<b>${h(c.tel)||'—'}</b></span><span>Email<b>${h(c.email)||'—'}</b></span><span>Zona<b>${c.zona?h(c.zona):`<select class="zq" data-a="zn" data-z="${c.n}"><option value="">Asignar zona…</option>${ZN.map(([z])=>`<option>${z}</option>`).join('')}</select>`}</b></span></div></div><div class="fxr"><span class="stp ${ok?'a':'b'}">${ok?'Cubierto':'Sin fortalecedor'}</span>${dcTag('C',c.n)}</div></div><div class="fxt">${tabs2}</div>${bd}${msBox('c',c.n)}<div class="fxf"><button type="button" class="btn p" data-a="eC" data-n="${c.n}">Editar centro</button></div>`};
-return head('Centros vecinales','Gestión y control de los centros del programa FES.',`<button class="btn p" data-a="aC">+ Agregar centro</button>`)+
+window.__fichaC=detail;return head('Centros vecinales','Gestión y control de los centros del programa FES.',`<button class="btn p" data-a="aC">+ Agregar centro</button>`)+
 `<div class="pk pk5">${kp.map(([t,v,f,ic])=>`<button type="button" class="pki${f&&cf===f?' on':''}${!f&&cf===''&&t==='Centros totales'?' on':''}" data-a="cfl" data-n="${f}"><span class="ki">${SV(ic)}</span><span class="kw"><b>${v}</b><span class="kt">${t}</span></span></button>`).join('')}</div>`+
 difFort()+`<div class="tools"><input type="search" id="q" placeholder="Buscar centro o fortalecedor/a" value="${h(st.q)}"><button type="button" class="btn fbtn${st.fx.c?' on':''}" data-a="fx" data-n="c">Filtros${dy!==''||st.cs==='nom'?' ('+((dy!==''?1:0)+(st.cs==='nom'?1:0))+')':''}</button><div class="fsel${st.fx.c?' open':''}"><select data-f="cd"><option value="">Todos los días</option>${DN.map((d,i)=>`<option value="${i}"${String(i)===dy?' selected':''}>${d}</option>`).join('')}</select><select data-f="cs"><option value="n"${st.cs==='n'?' selected':''}>Orden: número</option><option value="nom"${st.cs==='nom'?' selected':''}>Orden: nombre</option></select></div></div>`+
 `<div class="zt pz">${tabs.map(([v,t,n])=>`<button class="btn${st.cz===v?' on':''}" data-a="zf" data-n="${v}"><span class="lf">${t}</span> <b>${n}</b></button>`).join('')}</div>`+
-`<div class="ms"><div class="pl cvl" id="pl"><div class="plh"><b>Listado de centros vecinales</b></div><div class="plr" style="--prows:${PSZ}">${RW.map(row).join('')||'<div class="empty" style="padding:22px">Sin resultados.</div>'}</div>${pager}</div><div class="fxp">${sel?detail(sel):'<div class="empty" style="padding:30px">Elegí un centro de la lista.</div>'}</div></div>`}
+`<div class="ms"><div class="pl cvl" id="pl"><div class="plh"><b>Listado de centros vecinales</b></div><div class="plr" style="--prows:${PSZ}">${RW.map(row).join('')||'<div class="empty" style="padding:22px">Sin resultados.</div>'}</div>${pager}</div>${wideC?`<div class="fxp">${sel?detail(sel):'<div class="empty" style="padding:30px">Elegí un centro de la lista.</div>'}</div>`:''}</div>`}
 function centros(){const q=norm(st.q),dy=st.cd;let L=S.C.filter(c=>(!q||norm(c.nom+' '+c.ref+' '+c.n+' '+(c.zona||'')+' '+c.asg.map(nm).join(' ')).includes(q))&&(dy===''||c.asg.some(a=>a.sl.some(s=>s.d.includes(+dy)))));
 const first=c=>c.asg.flatMap(a=>a.sl.filter(s=>s.d.includes(+dy)).map(s=>s.s)).sort()[0]||'99';
 const srt=(x,y)=>dy!==''?first(x).localeCompare(first(y))||x.n-y.n:st.cs==='nom'?col.compare(x.nom,y.nom):x.n-y.n;
@@ -1506,7 +1506,7 @@ else if(a==='gx'||a==='sx'||a==='hall'){st[a]=!st[a];render()}
 else if(a==='fx'){st.fx[n]=!st.fx[n];render()}
 else if(a==='cx'){st.ce[n]=!st.ce[n];render()}
 else if(a==='fP'){window.openFicha?window.openFicha(+n):0}else if(a==='ps'){st.sel=+n;render()}
-else if(a==='cse'){st.csel=+n;render()}
+else if(a==='cse'){st.csel=+n;render()}else if(a==='fC'){if(window.openFichaC)window.openFichaC(+n)}
 else if(a==='cdt'){st.cdt=n;render()}
 else if(a==='cfl'){st.cf=n;st.cpg=1;render()}
 else if(a==='cpg'){st.cpg=+n;render()}
@@ -2026,19 +2026,24 @@ apply();render();
 /* Ficha con pestañas para celular y pantallas chicas */
 (function(){try{
 var d=document.createElement('dialog');d.id='fcd';
-d.innerHTML='<div class="fcb"><button type="button" class="fcx" id="fcc" aria-label="Volver a la lista">‹ Volver</button><b>Ficha de personal</b></div><div class="fcm" id="fcm"></div>';
+d.innerHTML='<div class="fcb"><button type="button" class="fcx" id="fcc" aria-label="Volver a la lista">‹ Volver</button><b id="fct">Ficha de personal</b></div><div class="fcm" id="fcm"></div>';
 document.body.appendChild(d);
-var cur=null;
+var cur=null,kind='P';
 function paint(keep){
-  var p=S.P.find(function(x){return x.n===cur});
-  if(!p||!window.__fichaP||view!=='personal'){if(d.open)d.close();return}
+  var isC=kind==='C',p=isC?S.C.find(function(x){return x.n===cur}):S.P.find(function(x){return x.n===cur}),fn=isC?window.__fichaC:window.__fichaP;
+  if(!p||!fn||view!==(isC?'centros':'personal')){if(d.open)d.close();return}
   var m=document.getElementById('fcm'),top=keep?m.scrollTop:0;
-  m.innerHTML=window.__fichaP(p);m.scrollTop=top;
+  m.innerHTML=fn(p);m.scrollTop=top;
 }
 window.openFicha=function(n){
   var p=S.P.find(function(x){return x.n===n});if(!p)return;
   if(!window.__fichaP){if(typeof formP==='function')formP(p);return}
-  cur=n;try{st.pd='g'}catch(e){}
+  kind='P';document.getElementById('fct').textContent='Ficha de personal';cur=n;try{st.pd='g'}catch(e){}
+  paint(false);if(!d.open)d.showModal();
+};
+window.openFichaC=function(n){
+  var c=S.C.find(function(x){return x.n===n});if(!c||!window.__fichaC)return;
+  kind='C';document.getElementById('fct').textContent='Ficha del centro';cur=n;try{st.cdt='p'}catch(e){}
   paint(false);if(!d.open)d.showModal();
 };
 document.getElementById('fcc').addEventListener('click',function(){d.close()});
