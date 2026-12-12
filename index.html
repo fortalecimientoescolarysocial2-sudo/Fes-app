@@ -739,8 +739,8 @@ main{padding-bottom:110px}
 #nav button.on{background:#fff;color:var(--navy);font-weight:700;box-shadow:0 6px 16px #0000002e}
 #nav button.on svg{color:var(--blue)}
 #nav button span,#nav button.on span{background:var(--mag);color:#fff;font-weight:600}
-#nav button:nth-child(2),#nav button:nth-child(5),#nav button:nth-child(7){margin-top:14px}
-#nav button:nth-child(2)::before,#nav button:nth-child(5)::before,#nav button:nth-child(7)::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:1px;background:#ffffff26}
+#nav button:nth-child(2),#nav button:nth-child(6),#nav button:nth-child(8){margin-top:14px}
+#nav button:nth-child(2)::before,#nav button:nth-child(6)::before,#nav button:nth-child(8)::before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:1px;background:#ffffff26}
 }
 
 /* === Rediseño v2: menú lateral, Letra grande y Opciones === */
@@ -762,7 +762,7 @@ main{padding-bottom:110px}
 #nav button span{min-width:24px;text-align:center;border-radius:999px;padding:2px 8px}
 html.big #nav button{font-size:16px}
 html.big #nav button svg{width:24px;height:24px}
-#nav button:nth-child(2)::before,#nav button:nth-child(5)::before,#nav button:nth-child(7)::before{left:16px;right:16px}
+#nav button:nth-child(2)::before,#nav button:nth-child(6)::before,#nav button:nth-child(8)::before{left:16px;right:16px}
 .hb{bottom:114px;width:calc(var(--sbw) - 36px - 54px);height:46px;padding:0 14px;font:600 15px var(--head)}
 .hb::after{content:"›";margin-left:auto;font-size:20px;line-height:1;opacity:.8}
 #hlpb{bottom:114px;height:46px;width:46px;left:calc(var(--sbw) - 18px - 46px);background:#ffffff14;color:#fff;border:1px solid #ffffff33;border-radius:12px}
@@ -811,6 +811,20 @@ html:has(#opt.on),html:has(#opt.on) body{overflow:hidden;overscroll-behavior:non
 .fxtbl .chip b{display:inline;font:600 12.5px var(--head)}
 .fxtbl .chip .dt{display:inline-block;margin-right:6px;vertical-align:middle}
 .fxtbl td:last-child{min-width:150px}
+
+/* === Apartado Visitas (ciclo de 3 meses) === */
+.vcy{margin:18px 0 8px}
+.vcb{height:12px;border-radius:999px;background:var(--sky);overflow:hidden}
+.vcb i{display:block;height:100%;border-radius:999px;background:#00A6C8}
+.vcy.soon .vcb i{background:#FFB800}.vcy.late .vcb i{background:#F50063}
+.vcl{display:flex;justify-content:space-between;gap:8px;font:500 12.5px var(--head);color:var(--mute);margin-top:7px}
+.vnb{width:100%;justify-content:center;min-height:50px;margin:10px 0 0}
+.pr .stp.vsok,.fxr .stp.vsok{display:inline-block!important}
+.vmes{margin-left:auto;align-self:center;font:600 14px var(--head);color:var(--mute)}
+.vnw{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sun);border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.vnw>b{font:700 15px var(--head);color:var(--hi);flex:1 0 100%}
+.vnw input{flex:1 1 240px;min-width:0;min-height:46px;border-radius:10px;font:500 14px var(--head)}
+@media (max-width:700px){.vnw .btn{flex:1;min-height:48px}.tools.vt #q{grid-column:1/-1;flex:1 0 100%}.tools.vt .btn{grid-column:1/-1;flex:1 0 100%;min-height:48px;justify-content:center}.vmes{grid-column:1/-1;flex:1 0 100%;margin:0}.fxh .fxr{flex:1 0 100%}}
 </style></head><body>
 <div id="fes-splash" role="img" aria-label="Fortalecimiento Escolar y Social">
 <span class="blob b1" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><span class="blob b3" aria-hidden="true"></span><span class="blob b4" aria-hidden="true"></span>
@@ -892,7 +906,7 @@ const PM=()=>Object.fromEntries(S.P.map(p=>[p.n,p])),nm=a=>a.pid&&PM()[a.pid]?PM
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
 function save(){logDiff();const d=new Date();S.fecha=d.toLocaleDateString('es-AR');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('No se pudo guardar en este navegador')}$('#fa').textContent=S.fecha;sbQ()}
 let view='inicio';const st={msel:{},sw:0,pv:'',sh:0,ce:{},fx:{},q:'',pf:'',pr:'',pt:'',pa:'',day:0,cd:'',cz:'',dt:'',pe:'',fo:false,lim:30,limC:10,pg:1,ps:15,zc:{},he:'',ha:'',cs:'n',sort:{k:'full',d:1}};
-const V=()=>[['inicio','Inicio',alN()||null],['personal','Personal',S.P.filter(p=>!p.baja).length],['centros','Centros vecinales',S.C.length],['alumnos','Alumnos'],['panorama','Resumen'],['revision','Pendientes',S.R.length],['documentos','Documentos',S.A.length],['planillas','Planillas',SPL().length],['mensajes','Correos',SMN()||null]];
+const V=()=>[['inicio','Inicio',alN()||null],['personal','Personal',S.P.filter(p=>!p.baja).length],['centros','Centros vecinales',S.C.length],['visitas','Visitas',null],['alumnos','Alumnos'],['panorama','Resumen'],['revision','Pendientes',S.R.length],['documentos','Documentos',S.A.length],['planillas','Planillas',SPL().length],['mensajes','Correos',SMN()||null]];
 const head=(t,s,btn='')=>`<div class="top"><div><h1>${t}</h1><p class="sub">${s}</p></div>${btn}</div>`;
 const cnt=(a,k)=>Object.entries(a.reduce((m,x)=>{const v=k(x)||'Sin dato';m[v]=(m[v]||0)+1;return m},{})).sort((a,b)=>b[1]-a[1]);
 const bars=(t,e)=>`<div class="panel"><h2>${t}</h2>${e.map(([k,v])=>`<div class="bar"><span>${h(k)}</span><i><u style="width:${v/e[0][1]*100}%"></u></i><em>${v}</em></div>`).join('')}</div>`;
@@ -1244,7 +1258,7 @@ function msBox(k,n){const L=SMA().filter(m=>k==='c'?m.cid===n:m.pid===n).sort((a
 function asignarM(id){const m=SMS().find(x=>x.id===id);if(!m)return;const cur=m.pid?'p'+m.pid:m.cid?'c'+m.cid:'';
 openM('Asignar mail',`<p class="sub" style="margin:0 0 10px">${h(m.as||'(sin asunto)')} · ${h(m.de)}</p><div class="fg"><div class="full"><label>Persona o centro</label><select name="dest"><option value="">Sin clasificar</option><optgroup label="Centros vecinales">${S.C.map(c=>`<option value="c${c.n}"${cur==='c'+c.n?' selected':''}>${h(c.nom)}</option>`).join('')}</optgroup><optgroup label="Personal">${S.P.filter(p=>!p.baja).sort((a,b)=>full(a).localeCompare(full(b))).map(p=>`<option value="p${p.n}"${cur==='p'+p.n?' selected':''}>${h(full(p))}</option>`).join('')}</optgroup></select></div></div>`,()=>{const v=val('dest');m.pid=v[0]==='p'?+v.slice(1):null;m.cid=v[0]==='c'?+v.slice(1):null;m.cl=v?'manual':'sin';msPatch(m.id,{persona_id:m.pid,centro_id:m.cid,clasif:m.cl})})}
 function revision(){return head('Pendientes por revisar','Datos pendientes de confirmar. Resolvé cada punto cuando esté verificado.',`<button class="btn p" data-a="aR">+ Agregar punto</button>`)+`<div class="panel" style="padding:0">${S.R.map((r,i)=>`<div class="rv rr"><div><span class="tag o">${h(r.t)}</span> <b>${h(r.c)}</b><p>${h(r.q)}</p></div><button class="btn s" data-a="dR" data-n="${i}">✓ Resuelto</button></div>`).join('')||'<div class="empty">No quedan puntos pendientes.</div>'}</div>`}
-const IC={mensajes:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',planillas:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',inicio:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',panorama:'<path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-4H4z"/>',personal:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',centros:'<path d="M3 21V9l9-6 9 6v12zM9 21v-7h6v7"/>',horarios:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',revision:'<path d="M5 21V4M5 4h13l-2 4 2 4H5"/>',documentos:'<path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/>',historial:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>'};
+const IC={visitas:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',mensajes:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',planillas:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',inicio:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',panorama:'<path d="M4 13h6V4H4zM14 20h6V4h-6zM4 20h6v-4H4z"/>',personal:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',centros:'<path d="M3 21V9l9-6 9 6v12zM9 21v-7h6v7"/>',horarios:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',revision:'<path d="M5 21V4M5 4h13l-2 4 2 4H5"/>',documentos:'<path d="M21 11.5l-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/>',historial:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>'};
 const CK='fes_colors_v2',CV=['--navy','--sun','--sky'],RT=document.documentElement;
 function applyC(c){if(c)CV.forEach((v,i)=>c[i]&&RT.style.setProperty(v,c[i]))}
 try{applyC(JSON.parse(localStorage.getItem(CK)))}catch(e){}
@@ -1479,7 +1493,41 @@ async function fput(k,b){await fput0(k,b);if(sbOn()&&sbS){FQr('up',k,1);sbFiles(
 async function fget(k){const b=await fget0(k);if(b||!(sbOn()&&sbS))return b;try{const bl=await(await sbSto('GET',k)).blob();await fput0(k,bl);return bl}catch(e){return undefined}}
 async function fdel(k){await fdel0(k);if(sbOn()&&sbS){FQr('up',k);FQr('del',k,1);sbFiles()}}
 let fBusy=false;async function sbFiles(){if(fBusy||!sbOn()||!sbS)return;fBusy=true;try{for(const k of FQ().up){const b=await fget0(k);if(b)await sbSto('POST',k,b,b.type);FQr('up',k)}for(const k of FQ().del){try{await sbSto('DELETE',k)}catch(e){if(e.status!==404)throw e}FQr('del',k)}}catch(e){sbSt('err',e.message)}finally{fBusy=false;ncPaint()}}
-const R={mensajes,planillas,inicio,panorama,personal,centros,alumnos,revision,historial,documentos};
+const visitas=()=>{
+const hoy=hoyISO(),VV=VS(),CI=3,dd=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5),
+addM=(iso,m)=>{const d=new Date(iso+'T12:00:00'),dia=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(dia,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+pl=(n,u,p)=>n+' '+(n===1?u:p);
+const last={};VV.forEach(v=>{if(v.f&&(!last[v.c]||v.f>last[v.c].f||(v.f===last[v.c].f&&(v.t||'')>(last[v.c].t||''))))last[v.c]=v});
+const sOf=c=>{const l=last[c.n];if(!l)return{k:'late',cls:'b',txt:'Sin visitas',due:'',left:-99999,pct:100,l:null};
+const due=addM(l.f,CI),left=dd(hoy,due),tot=Math.max(1,dd(l.f,due)),pct=Math.min(100,Math.max(0,dd(l.f,hoy)/tot*100));
+if(left<0)return{k:'late',cls:'b',txt:'Vencida hace '+pl(-left,'día','días'),due,left,pct:100,l};
+if(left===0)return{k:'soon',cls:'l',txt:'Vence hoy',due,left,pct,l};
+if(left<=30)return{k:'soon',cls:'l',txt:'Vence en '+pl(left,'día','días'),due,left,pct,l};
+return{k:'ok',cls:'a',txt:'Al día',due,left,pct,l}};
+const ST=new Map(S.C.map(c=>[c.n,sOf(c)])),cnt=k=>S.C.filter(c=>ST.get(c.n).k===k).length;
+const q=norm(st.q||''),vf=st.vf||'',vz=st.vz||'',wideV=matchMedia('(min-width:1100px)').matches;
+const zOk=c=>vz===''||(vz==='-'?!c.zona:c.zona===vz);
+const LL=S.C.filter(c=>zOk(c)&&(!vf||ST.get(c.n).k===vf)&&(!q||norm(c.nom+' '+(c.zona||'')+' '+(c.ref||'')+' '+c.n+' '+(ST.get(c.n).l?ST.get(c.n).l.q:'')).includes(q))).sort((a,b)=>(ST.get(a.n).due||'0000').localeCompare(ST.get(b.n).due||'0000')||a.n-b.n);
+const PSZ=8,pages=Math.max(1,Math.ceil(LL.length/PSZ));if((st.vpg||1)>pages)st.vpg=pages;if((st.vpg||1)<1)st.vpg=1;
+const pg=st.vpg||1,RW=LL.slice((pg-1)*PSZ,pg*PSZ),sel=LL.find(c=>c.n===st.vsel)||RW[0]||null;
+const kp=[['Centros totales',S.C.length,'',BI.cen],['Al día',cnt('ok'),'ok',BI.back],['Vencen en 30 días',cnt('soon'),'soon',BI.cal],['Vencidos o sin visita',cnt('late'),'late',BI.alert]];
+const row=c=>{const s=ST.get(c.n),l=s.l;return `<div class="pr zk-${zkOf(c)}${wideV&&sel&&sel.n===c.n?' sel':''}" data-a="vcs" data-n="${c.n}" tabindex="0" role="button"><span class="nb">${c.n}</span><div class="pm"><b>${h(c.nom)}</b><small>${c.zona?'Zona '+h(c.zona)+' · ':''}${l?'Última '+fd(l.f)+' · Próxima '+fd(s.due):'Todavía sin visitas registradas'}</small><div class="chs">${l?`<span class="chip">📅 Próxima: ${fd(s.due)}</span>`:`<span class="chip n">Hay que hacer la primera visita</span>`}</div></div><span class="stp ${s.cls}${s.k==='ok'?' vsok':''}">${s.txt}</span><span class="chev">›</span></div>`};
+const items=L2=>L2.length?L2.map(v=>`<div class="rv vv" style="padding:10px 0"><div class="vm"><span class="tag k">${fd(v.f)}${v.t?' · '+h(v.t)+' h':''}</span> <b>${h(v.q)||'—'}</b>${v.e!==undefined&&v.e!==''?` <span class="tag">👥 ${v.e} estudiante${v.e==1?'':'s'}</span>`:''}${(S.C.find(x=>x.n===v.c)||{}).asg?vAsisH(S.C.find(x=>x.n===v.c),v):''}${vAdjH(v)}${v.o?`<p style="white-space:pre-wrap">${h(v.o)}</p>`:''}</div><div class="ab"><button type="button" class="btn s" data-a="vad" data-n="${v.id}">📎 Foto o acta</button><button type="button" class="btn s" data-a="ve" data-n="${v.id}">Editar</button></div></div>`).join(''):'<p class="sub" style="margin:4px 0 8px;font-size:13.5px">Todavía no se registraron visitas a este centro.</p>';
+const det=c=>{const s=ST.get(c.n),l=s.l,L2=vOf(c.n);return `<div class="fxh zk-${zkOf(c)}"><span class="nb big">${c.n}</span><div class="fxi"><h2>${h(c.nom)}</h2><p>${c.zona?'Zona '+h(c.zona):'Sin zona'}${c.ref?' · Referente: '+h(c.ref):''}</p><div class="fxct"><span>Última visita<b>${l?fd(l.f):'—'}</b></span><span>Próxima visita<b>${l?fd(s.due):'Ya corresponde'}</b></span><span>Quién visitó<b>${l?h(l.q)||'—':'—'}</b></span></div></div><div class="fxr"><span class="stp ${s.cls}${s.k==='ok'?' vsok':''}">${s.txt}</span></div></div>
+<div class="vcy ${s.k}"><div class="vcb"><i style="width:${Math.round(s.pct)}%"></i></div><div class="vcl"><span>${l?fd(l.f):'Sin visitas'}</span><span>Se visita cada ${CI} meses</span><span>${l?fd(s.due):''}</span></div></div>
+<button type="button" class="btn p vnb" data-a="vn" data-n="${c.n}">+ Registrar visita</button><h2 style="margin:18px 0 6px">Historial de visitas · ${L2.length}</h2>${items(L2)}`};
+window.__visC=c=>c?det(c):'';
+const pgl=[];for(let i=1;i<=pages;i++){if(pages<=10||i===1||i===pages||Math.abs(i-pg)<=1)pgl.push(i);else if(pgl[pgl.length-1]!=='…')pgl.push('…')}
+const pager=`<div class="pgn"><span class="pgi">${LL.length?`Mostrando ${(pg-1)*PSZ+1} a ${Math.min(pg*PSZ,LL.length)} de ${LL.length} centros`:'Sin centros'}</span>${pages>1?`<div class="pgb"><button type="button" class="pb" data-a="vpg" data-n="${pg-1}"${pg<=1?' disabled':''} aria-label="Página anterior">‹</button>${pgl.map(x=>x==='…'?'<span class="pg-e">…</span>':`<button type="button" class="pb${x===pg?' on':''}" data-a="vpg" data-n="${x}">${x}</button>`).join('')}<button type="button" class="pb" data-a="vpg" data-n="${pg+1}"${pg>=pages?' disabled':''} aria-label="Página siguiente">›</button></div>`:''}</div>`;
+const zc=z=>S.C.filter(c=>z==='-'?!c.zona:c.zona===z).length,tabs=[['','Todas',S.C.length],...ZN.map(([z])=>[z,z,zc(z)]),['-','Sin zona',zc('-')]];
+const deMes=VV.filter(v=>(v.f||'').startsWith(hoy.slice(0,7))).length;
+return head('Visitas','Cada centro se visita cada '+CI+' meses.',`<button type="button" class="btn p" data-a="vreg">+ Registrar visita</button>`)+
+`<div class="pk">${kp.map(([t,v,f,ic])=>`<button type="button" class="pki${vf===f?' on':''}" data-a="vk" data-n="${f}"><span class="ki">${SV(ic)}</span><span class="kw"><b>${v}</b><span class="kt">${t}</span></span></button>`).join('')}</div>`+
+(st.vreg?`<div class="vnw"><b>¿A qué centro visitaste?</b><input id="vcn" list="vcl" placeholder="Escribí el nombre del centro…" autocomplete="off"><datalist id="vcl">${S.C.map(c=>`<option value="${h(c.nom)}">`).join('')}</datalist><button type="button" class="btn p" data-a="vnx">Continuar</button><button type="button" class="btn" data-a="vreg">Cancelar</button></div>`:'')+
+`<div class="tools vt"><input type="search" id="q" placeholder="Buscar centro o quién visitó…" value="${h(st.q)}"><button type="button" class="btn" data-a="vri">📋 Informe de visitas</button><span class="vmes">${pl(deMes,'visita','visitas')} este mes</span></div>`+
+`<div class="zt pz">${tabs.map(([v,t,n])=>`<button class="btn${vz===v?' on':''}" data-a="vzf" data-n="${v}"><span class="lf">${t}</span> <b>${n}</b></button>`).join('')}</div>`+
+`<div class="ms"><div class="pl cvl" id="pl"><div class="plh"><b>Visitas por centro</b></div><div class="plr" style="--prows:${PSZ}">${RW.map(row).join('')||'<div class="empty" style="padding:22px">Sin resultados.</div>'}</div>${pager}</div>${wideV?`<div class="fxp">${sel?det(sel):'<div class="empty" style="padding:30px">Elegí un centro de la lista.</div>'}</div>`:''}</div>`};
+const R={visitas,mensajes,planillas,inicio,panorama,personal,centros,alumnos,revision,historial,documentos};
 
 function nvFix(sl){const n=$('#nav');n.scrollLeft=sl;if(window.__navC!==0&&n.scrollWidth>n.clientWidth){const o=n.querySelector('.on');if(o)n.scrollLeft=o.offsetLeft-(n.clientWidth-o.offsetWidth)/2}window.__navC=0}
 function render(){const f=document.activeElement&&document.activeElement.id==='q';const nv0=$('#nav'),sl0=nv0.scrollLeft;nv0.innerHTML=navList().map(([k,t,n])=>`<button data-a="nav" data-n="${k}" class="${k===view?'on':''}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>${t}${n!=null&&n!==0&&n!=='0'?`<span>${n}</span>`:''}</button>`).join('');moreSync(nv0);nvFix(sl0);buildFM();$('#m').innerHTML=R[view]();$('#fa').textContent=S.fecha;if(f){const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
@@ -2010,7 +2058,7 @@ R.inicio=function(){const btns=bg('k1',IS.search,'Buscar a una persona o centro'
 document.addEventListener('toggle',e=>{if(e.target.id==='iniDet')st.iniOpen=e.target.open},true);
 
 /* ---- Ayuda ---- */
-const TIPS={inicio:'Tocá uno de los botones grandes. Más abajo ves quién está de permiso hoy y las actividades de la semana.',
+const TIPS={visitas:'Cada centro se visita cada 3 meses. Tocá un centro para ver su historial y registrar la visita. Los de color rojo son los que hay que visitar primero.',inicio:'Tocá uno de los botones grandes. Más abajo ves quién está de permiso hoy y las actividades de la semana.',
 personal:'Escribí el nombre en el buscador. Tocá a la persona para ver o cambiar sus datos.',
 centros:'Tocá un centro para ver sus datos y quiénes trabajan ahí.',
 alumnos:'Elegí el mes, tocá el centro y completá cuántos alumnos hay en cada turno. Se guarda solo.',
@@ -2083,8 +2131,8 @@ d.innerHTML='<div class="fcb"><button type="button" class="fcx" id="fcc" aria-la
 document.body.appendChild(d);
 var cur=null,kind='P';
 function paint(keep){
-  var isC=kind==='C',p=isC?S.C.find(function(x){return x.n===cur}):S.P.find(function(x){return x.n===cur}),fn=isC?window.__fichaC:window.__fichaP;
-  if(!p||!fn||view!==(isC?'centros':'personal')){if(d.open)d.close();return}
+  var isC=kind==='C',isV=kind==='V',p=(isC||isV)?S.C.find(function(x){return x.n===cur}):S.P.find(function(x){return x.n===cur}),fn=isV?window.__visC:isC?window.__fichaC:window.__fichaP;
+  if(!p||!fn||view!==(isV?'visitas':isC?'centros':'personal')){if(d.open)d.close();return}
   var m=document.getElementById('fcm'),top=keep?m.scrollTop:0;
   m.innerHTML=fn(p);m.scrollTop=top;
 }
@@ -2099,11 +2147,37 @@ window.openFichaC=function(n){
   kind='C';document.getElementById('fct').textContent='Ficha del centro';cur=n;try{st.cdt='p'}catch(e){}
   paint(false);if(!d.open)d.showModal();
 };
+window.openVisC=function(n){var c=S.C.find(function(x){return x.n===n});if(!c||!window.__visC)return;kind='V';document.getElementById('fct').textContent='Visitas del centro';cur=n;paint(false);if(!d.open)d.showModal()};
 document.getElementById('fcc').addEventListener('click',function(){d.close()});
 d.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-a]');if(t&&/^(ph|pd|nav)$/.test(t.dataset.a))d.close()});
 d.addEventListener('close',function(){cur=null});
 var r0=window.render;
 if(typeof r0==='function'){window.render=function(){var r=r0.apply(this,arguments);try{if(d.open)paint(true)}catch(e){}return r}}
 }catch(e){}})();
+</script>
+<script>
+/* Apartado Visitas: acciones propias */
+(function(){try{
+function abrir(){
+  var i=document.getElementById('vcn');if(!i)return;
+  var q=norm(i.value||''),L=S.C.filter(function(c){return norm(c.nom)===q});
+  if(!L.length&&q)L=S.C.filter(function(c){return norm(c.nom).includes(q)});
+  if(L.length!==1){toast(q?'Elegí un centro de la lista':'Escribí el nombre del centro');return}
+  st.vreg=false;formV(L[0]);
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a,n=t.dataset.n;
+  if(a==='vreg'){st.vreg=!st.vreg;render();if(st.vreg)setTimeout(function(){var i=document.getElementById('vcn');if(i)i.focus()},0)}
+  else if(a==='vnx')abrir();
+  else if(a==='vk'){st.vf=(st.vf===n?'':n);st.vpg=1;render()}
+  else if(a==='vzf'){st.vz=n;st.vpg=1;render()}
+  else if(a==='vpg'){st.vpg=+n;render()}
+  else if(a==='vcs'){st.vsel=+n;if(matchMedia('(min-width:1100px)').matches)render();else window.openVisC(+n)}
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target&&e.target.id==='vcn'){e.preventDefault();abrir()}
+  else if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('.pr[data-a=vcs]')){e.preventDefault();e.target.click()}
+});
+}catch(err){}})();
 </script>
 </body></html>
