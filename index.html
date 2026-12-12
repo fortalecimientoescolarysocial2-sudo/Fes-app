@@ -841,8 +841,9 @@ const cn=n=>(S.C.find(c=>c.n===n)||{}).nom||'Centro '+n,L=VS().filter(v=>!ym||(v
 L.forEach(v=>String(v.q||'').split(/\s+y\s+|\s*,\s*/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const o=P[x]||(P[x]={n:0,e:0});o.n++;o.e+=+v.e||0}));
 const head=['Centro','Fecha','Hora','Quién realizó la visita','Estudiantes','Observaciones'],te=L.reduce((a,v)=>a+(+v.e||0),0),pl=n=>n+' visita'+(n===1?'':'s');
 const table=L.map(v=>[cn(v.c),fd(v.f),v.t||'',v.q||'',v.e===''||v.e==null?'':+v.e,v.o||'']);
-if(L.length){table.push(['TOTAL · '+ymL(ym),'','','',te,pl(L.length)]);Object.keys(P).sort().forEach(k=>table.push(['Total '+k,'','',k,P[k].e,pl(P[k].n)]))}
-return{rows:L,sel:head,head,table,desc:['Período: '+ymL(ym),'Los totales por persona incluyen las visitas hechas en conjunto'],ttl:'Visitas a centros · '+ymL(ym),fn:'Visitas_a_centros_'+(ym||'todas'),ds:'V'};
+let nt=0;if(L.length){table.push(['TOTAL DEL PERÍODO','','','',te,pl(L.length)]);nt=1;Object.keys(P).sort().forEach(k=>{table.push(['Total de '+k,'','',k,P[k].e,pl(P[k].n)]);nt++})}
+const nc=new Set(L.map(v=>v.c)).size;
+return{rows:L,sel:head,head,table,nt,nolabel:1,desc:['Período: '+ymL(ym)+'  ·  '+pl(L.length)+'  ·  '+te+' estudiantes  ·  '+nc+' centro'+(nc===1?'':'s')+' visitado'+(nc===1?'':'s'),'Los totales por persona incluyen las visitas hechas en conjunto.'],ttl:'Visitas a centros · '+ymL(ym),fn:'Visitas_a_centros_'+(ym||'todas'),ds:'V'};
 }
 function vrOpen(){
 const ms=[...new Set(VS().map(v=>(v.f||'').slice(0,7)).filter(Boolean))].sort().reverse(),cur=hoyISO().slice(0,7);
@@ -851,7 +852,7 @@ const def=VS().some(v=>(v.f||'').startsWith(cur))?cur:(ms.find(m=>VS().some(v=>(
 openM('Informe de visitas',`<div class="fg"><div class="full"><label>Mes</label><select id="vr_m">${ms.map(m=>`<option value="${m}"${m===def?' selected':''}>${ymL(m)}</option>`).join('')}<option value="">Todas las fechas</option></select></div></div><p class="sub" id="vr_i" style="margin:10px 0 0"></p>`,null);
 const f=$('#mfoot');f.classList.add('dlf');f.innerHTML='<button type="button" class="btn" id="bc">Cerrar</button><button type="button" class="btn" data-vrg="pdf">PDF</button><button type="button" class="btn p" data-vrg="xlsx">Excel (.xlsx)</button>';
 $('#bc').onclick=()=>md.close();
-const upd=()=>{const n=vrBuild($('#vr_m').value).rows.length;$('#vr_i').textContent=n?n+' visita'+(n===1?'':'s')+' en el período.':'No hay visitas registradas en este período.';f.querySelectorAll('[data-vrg]').forEach(b=>b.disabled=!n)};
+const upd=()=>{const n=vrBuild($('#vr_m').value).rows.length;const B=vrBuild($('#vr_m').value),te=B.rows.reduce((a,v)=>a+(+v.e||0),0),nc=new Set(B.rows.map(v=>v.c)).size;$('#vr_i').textContent=n?n+' visita'+(n===1?'':'s')+' · '+te+' estudiantes · '+nc+' centro'+(nc===1?'':'s')+' visitado'+(nc===1?'':'s')+'.':'No hay visitas registradas en este período.';f.querySelectorAll('[data-vrg]').forEach(b=>b.disabled=!n)};
 $('#vr_m').onchange=()=>{upd();mSnap=mState()};upd();mSnap=mState();
 f.querySelectorAll('[data-vrg]').forEach(b=>b.onclick=()=>dlGo(b.dataset.vrg,vrBuild($('#vr_m').value)));
 }
@@ -1863,10 +1864,11 @@ async function dlGo(kind,D0){
     toast('CSV descargado ('+D.rows.length+' filas)');
   }else if(kind==='xlsx'){
     try{await plXL()}catch(e){return toast('Para el Excel hace falta internet. Probá con el CSV: abre igual en Excel')}
-    const ws=XLSX.utils.aoa_to_sheet([D.head,...D.table]);
+    const nt=D.nt||0,TB=nt?D.table.slice(0,D.table.length-nt):D.table,ws=XLSX.utils.aoa_to_sheet([D.head,...TB]);
     ws['!cols']=D.head.map((hd,i)=>({wch:Math.min(50,Math.max(hd.length+3,...D.table.map(r=>String(r[i]??'').length+2),8))}));
-    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:D.table.length,c:D.head.length-1}})};
+    ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:TB.length,c:D.head.length-1}})};
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,D.ttl.slice(0,31).replace(/[\\\/?*\[\]:]/g,' '));
+    if(nt){const tw=XLSX.utils.aoa_to_sheet([['Concepto','Quién realizó','Estudiantes','Visitas'],...D.table.slice(-nt).map(r=>[r[0],r[3],r[4],r[5]])]);tw['!cols']=[{wch:28},{wch:22},{wch:13},{wch:12}];XLSX.utils.book_append_sheet(wb,tw,'Totales')}
     const info=XLSX.utils.aoa_to_sheet([['Programa FES · Fortalecimiento Escolar y Social'],['Ministerio de Desarrollo, Igualdad e Integración Social · La Rioja'],[],['Informe',D.ttl],['Generado',fechaHora()],['Registros',D.rows.length],['Filtros',D.desc.length?D.desc.join(' · '):'Sin filtros (todos los registros)']]);
     info['!cols']=[{wch:14},{wch:70}];XLSX.utils.book_append_sheet(wb,info,'Informe');
     XLSX.writeFile(wb,name+'.xlsx');toast('Excel descargado ('+D.rows.length+' filas)');
@@ -1876,6 +1878,7 @@ async function dlGo(kind,D0){
     dlPDF(D,name);toast('PDF descargado');
   }
 }
+window.dlGo=dlGo;
 const pt=s=>String(s??'').replace(/\s*\n\s*/g,' ').replace(/[\u2010-\u2015]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2026/g,'...').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
 function dlPDF(D,name){
   const{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
@@ -1893,7 +1896,7 @@ function dlPDF(D,name){
   band();let y=top+3;
   doc.setTextColor(...NV);doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text(pt(D.ttl),M,y);y+=6.5;
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(88,112,143);
-  const fl=doc.splitTextToSize(pt('Filtros: '+(D.desc.length?D.desc.join('  ·  '):'sin filtros (todos los registros)')),W);doc.text(fl,M,y);y+=fl.length*4.2;
+  const fl=doc.splitTextToSize(pt((D.nolabel?'':'Filtros: ')+(D.desc.length?D.desc.join('  ·  '):'sin filtros (todos los registros)')),W);doc.text(fl,M,y);y+=fl.length*4.2;
   doc.text(pt('Generado el '+fechaHora()+' · '+D.rows.length+' registro'+(D.rows.length===1?'':'s')),M,y);y+=7;
   /* anchos de columna */
   const PAD=1.8,txt=D.table.map(r=>r.map(v=>pt(typeof v==='number'&&!Number.isInteger(v)?String(v).replace('.',','):v))),hds=D.head.map(pt);
@@ -1919,7 +1922,8 @@ function dlPDF(D,name){
     doc.setFontSize(fs);doc.setFont('helvetica','normal');
     const L=r.map((t,i)=>doc.splitTextToSize(t,cw[i]-2*PAD)),rh=Math.max(...L.map(l=>l.length))*LH+2*PV;
     if(y+rh>bot){doc.addPage();band();y=top;head();doc.setFont('helvetica','normal')}
-    if(k%2){doc.setFillColor(244,248,253);doc.rect(M,y,W,rh,'F')}
+    const TT=D.nt&&k>=txt.length-D.nt;doc.setFont('helvetica',TT?'bold':'normal');
+    if(TT){doc.setFillColor(255,244,204);doc.rect(M,y,W,rh,'F')}else if(k%2){doc.setFillColor(244,248,253);doc.rect(M,y,W,rh,'F')}
     doc.setDrawColor(220,230,243);doc.setLineWidth(.15);doc.line(M,y+rh,M+W,y+rh);
     doc.setTextColor(10,35,66);L.forEach((l,i)=>doc.text(l,xs[i]+PAD,y+PV+fs*.3528*.85));
     y+=rh;
